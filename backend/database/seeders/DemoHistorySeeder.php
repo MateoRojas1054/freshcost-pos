@@ -51,8 +51,8 @@ class DemoHistorySeeder extends Seeder
                 ],
                 'orders' => [
                     0 => ['Tomate Chonto' => 18, 'Cebolla Cabezona' => 15, 'Papa Pastusa' => 2, 'Zanahoria' => 14, 'Cilantro' => 8, 'Limón Tahití' => 10],
-                    3 => ['Lechuga Crespa' => 12, 'Pimentón Rojo' => 6, 'Pepino Cohombro' => 8, 'Plátano Verde' => 10, 'Aguacate Hass' => 7, 'Ajo' => 2],
-                    5 => ['Tomate Chonto' => 12, 'Piña Oro Miel' => 16, 'Maracuyá' => 2, 'Cilantro' => 6],
+                    2 => ['Lechuga Crespa' => 12, 'Pimentón Rojo' => 6, 'Pepino Cohombro' => 8, 'Plátano Verde' => 10, 'Aguacate Hass' => 7, 'Ajo' => 2],
+                    4 => ['Tomate Chonto' => 12, 'Piña Oro Miel' => 16, 'Maracuyá' => 2, 'Cilantro' => 6],
                 ],
             ],
             2 => [
@@ -103,7 +103,7 @@ class DemoHistorySeeder extends Seeder
                 'orders' => [
                     0 => ['Tomate Chonto' => 22, 'Cebolla Cabezona' => 18, 'Papa Pastusa' => 2, 'Zanahoria' => 15, 'Limón Tahití' => 14, 'Cilantro' => 10],
                     2 => ['Pimentón Rojo' => 7, 'Pepino Cohombro' => 10, 'Plátano Verde' => 12, 'Aguacate Hass' => 9, 'Maracuyá' => 3],
-                    5 => ['Tomate Chonto' => 10, 'Lechuga Crespa' => 10, 'Piña Oro Miel' => 18, 'Ajo' => 2],
+                    4 => ['Tomate Chonto' => 10, 'Lechuga Crespa' => 10, 'Piña Oro Miel' => 18, 'Ajo' => 2],
                 ],
             ],
             0 => [

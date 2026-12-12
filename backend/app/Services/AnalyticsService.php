@@ -132,7 +132,7 @@ class AnalyticsService
 
         return $cycles->map(fn (BillingCycle $c): array => [
             'cycle_id' => $c->id,
-            'label' => $c->starts_on->format('d M'),
+            'label' => $c->starts_on->format('d M').'–'.$c->ends_on->format('d M'),
             'starts_on' => $c->starts_on->toDateString(),
             'ends_on' => $c->ends_on->toDateString(),
             'status' => $c->status->value,

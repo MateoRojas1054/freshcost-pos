@@ -30,7 +30,7 @@ class WeeklyPricingAndOrdersTest extends TestCase
             ['vegetable_id' => $cebolla->id, 'unit_price' => 3000],
         ], $admin, false);
 
-        // Next cycle (Mié 09 Dic -> Mar 15 Dic) inherits 3800 & 3000 automatically
+        // Next cycle (Mié 09 Dic -> Dom 13 Dic) inherits 3800 & 3000 automatically
         $curCycle = $service->ensureCycleForDate(CarbonImmutable::parse('2026-12-10', 'America/Bogota'));
         $this->assertDatabaseHas('weekly_prices', [
             'billing_cycle_id' => $curCycle->id,
@@ -140,5 +140,34 @@ class WeeklyPricingAndOrdersTest extends TestCase
             'order_date' => $cycle->starts_on->toDateString(),
             'items' => [['vegetable_id' => $tomate->id, 'quantity' => 1]],
         ])->assertStatus(409);
+    }
+
+    public function test_tuesday_exception_order_attaches_to_upcoming_wed_to_sun_cycle(): void
+    {
+        $operator = User::factory()->operator()->create();
+        $tomate = Vegetable::factory()->create(['name' => 'Tomate chonto', 'unit' => 'kg']);
+
+        $tuesday = CarbonImmutable::now('America/Bogota')->next(CarbonImmutable::TUESDAY);
+        $expectedEnd = $tuesday->addDays(5);
+        $expectedStart = $expectedEnd->subDays(4);
+
+        $res = $this->actingAs($operator)->postJson('/api/orders', [
+            'order_date' => $tuesday->toDateString(),
+            'notes' => 'Pedido excepcional martes',
+            'items' => [
+                ['vegetable_id' => $tomate->id, 'quantity' => 5, 'unit_price' => 4000],
+            ],
+        ]);
+
+        $res->assertCreated()
+            ->assertJsonPath('data.order_date', $tuesday->toDateString())
+            ->assertJsonPath('data.order_total', '20000.00');
+
+        $this->assertDatabaseHas('billing_cycles', [
+            'id' => $res->json('data.billing_cycle_id'),
+            'starts_on' => $expectedStart->toDateString(),
+            'ends_on' => $expectedEnd->toDateString(),
+            'payment_due_on' => $expectedEnd->toDateString(),
+        ]);
     }
 }
