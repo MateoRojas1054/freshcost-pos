@@ -1,0 +1,29 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Secrets & certificates (NEVER commit private keys or live .env)
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/storage/app/private/qz/
+*.pem
+*.key
+*.crt
+
+# Backend dependencies, logs & cache
+backend/vendor/
+backend/storage/logs/*.log
+backend/bootstrap/cache/*.php
+!backend/bootstrap/cache/.gitignore
+
+# Frontend dependencies & build artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.wrangler/
+frontend/coverage/
+.neon

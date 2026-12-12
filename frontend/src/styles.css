@@ -1,0 +1,128 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* FreshCost Editorial Palette (WCAG AA validated) */
+  --color-freshcost-canvas: #FAF9F5;
+  --color-freshcost-surface: #FFFFFF;
+  --color-freshcost-subtle: #F3EFE2;
+  --color-freshcost-border: #BDC3C7;
+  --color-freshcost-border-interactive: #374140;
+  --color-freshcost-primary: #3D190F;
+  --color-freshcost-primary-hover: #2C120B;
+  --color-freshcost-sand: #D9CB9E;
+  --color-freshcost-slate: #374140;
+  --color-freshcost-ink: #2A2C2B;
+  --color-freshcost-muted: #596261;
+  --color-freshcost-ok: #1F6F54;
+  --color-freshcost-ok-bg: #ECFDF5;
+  --color-freshcost-warn: #92400E;
+  --color-freshcost-warn-bg: #FEF3C7;
+  --color-freshcost-alert: #B91C1C;
+  --color-freshcost-alert-bg: #FEE2E2;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-freshcost-canvas);
+    color: var(--color-freshcost-ink);
+  }
+
+  .font-ledger {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .freshcost-skeleton {
+    background: linear-gradient(90deg, #f3efe2 25%, #e7dec6 50%, #f3efe2 75%);
+    background-size: 200% 100%;
+    animation: freshcost-shimmer 1.4s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .freshcost-skeleton {
+      animation: none;
+      background: #efe8d5;
+    }
+
+    .freshcost-loader-bar {
+      animation: none;
+      width: 60%;
+    }
+  }
+
+  .freshcost-loader-bar {
+    width: 45%;
+    height: 100%;
+    border-radius: 9999px;
+    background-color: var(--color-freshcost-primary);
+    animation: freshcost-indeterminate 1.25s ease-in-out infinite;
+  }
+}
+
+@keyframes freshcost-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes freshcost-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(80%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@media (min-width: 768px) {
+  main.freshcost-main > router-outlet + * {
+    display: block;
+    flex: 1 1 0%;
+    min-height: 0;
+    height: 100%;
+  }
+}
+
+/* Clean PDF Print Layout for Weekly Reconciliation */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-shell,
+  .print-scroll {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .print-card {
+    border: 1px solid #374140 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}
