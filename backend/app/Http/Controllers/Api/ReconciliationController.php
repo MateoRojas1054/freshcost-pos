@@ -87,10 +87,13 @@ class ReconciliationController extends Controller
             fputcsv($out, ['Verdura', 'Unidad', 'Cantidad total', 'Precio semanal (COP)', 'Tuvo ajuste puntual', 'Subtotal (COP)']);
 
             foreach ($summary['by_vegetable'] as $row) {
+                $rawQty = (string) $row['total_quantity'];
+                $qty = str_contains($rawQty, '.') ? rtrim(rtrim($rawQty, '0'), '.') : $rawQty;
+
                 fputcsv($out, [
                     $row['name'],
                     $row['unit'],
-                    $row['total_quantity'],
+                    $qty,
                     $row['weekly_price'],
                     $row['has_price_override'] ? 'Sí' : 'No',
                     $row['subtotal'],

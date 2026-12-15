@@ -8,6 +8,7 @@ import {
   WeeklyPriceRow,
 } from '../../core/models/domain.models';
 import { CopCurrencyPipe } from '../../core/pipes/cop-currency.pipe';
+import { QuantityPipe } from '../../core/pipes/quantity.pipe';
 import { QzTrayService } from '../../core/printing/qz-tray.service';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -23,7 +24,7 @@ interface EntryLine {
 
 @Component({
   selector: 'app-daily-orders',
-  imports: [FormsModule, CopCurrencyPipe],
+  imports: [FormsModule, CopCurrencyPipe, QuantityPipe],
   template: `
     <div class="max-w-7xl mx-auto flex flex-col gap-3 md:h-full">
       <div class="shrink-0 flex flex-wrap items-center justify-between gap-2">
@@ -355,7 +356,7 @@ interface EntryLine {
                   }
                   <div class="text-[11px] text-[#596261]">
                     @for (it of ord.items.slice(0, 3); track it.id) {
-                      <span>{{ it.vegetable_name }} {{ it.quantity }} {{ it.unit }}{{ $last ? '' : ' · ' }}</span>
+                      <span>{{ it.vegetable_name }} {{ it.quantity | quantity }} {{ it.unit }}{{ $last ? '' : ' · ' }}</span>
                     }
                     @if (ord.items.length > 3) {
                       <span> +{{ ord.items.length - 3 }} más</span>

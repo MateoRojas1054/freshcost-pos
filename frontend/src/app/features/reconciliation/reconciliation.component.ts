@@ -3,6 +3,7 @@ import { Component, computed, HostListener, inject, OnInit, signal } from '@angu
 import { FormsModule } from '@angular/forms';
 import { BillingCycleSummary, ReconciliationSummary } from '../../core/models/domain.models';
 import { CopCurrencyPipe } from '../../core/pipes/cop-currency.pipe';
+import { QuantityPipe } from '../../core/pipes/quantity.pipe';
 import { QzTrayService } from '../../core/printing/qz-tray.service';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -23,7 +24,7 @@ const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 's
 
 @Component({
   selector: 'app-reconciliation',
-  imports: [FormsModule, CopCurrencyPipe],
+  imports: [FormsModule, CopCurrencyPipe, QuantityPipe],
   template: `
     <div class="max-w-7xl mx-auto flex flex-col gap-3 md:h-full print-shell">
       <!-- Print-only Header -->
@@ -491,7 +492,7 @@ const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 's
                             </span>
                           }
                         </td>
-                        <td class="py-1.5 px-3 font-ledger text-xs text-[#2A2C2B]">{{ row.total_quantity }}</td>
+                        <td class="py-1.5 px-3 font-ledger text-xs text-[#2A2C2B]">{{ row.total_quantity | quantity }}</td>
                         <td class="py-1.5 px-3 font-ledger text-xs text-[#374140]">{{ row.unit }}</td>
                         <td class="py-1.5 px-3 font-ledger text-xs text-[#374140]">{{ row.weekly_price | copCurrency }}</td>
                         <td class="py-1.5 px-3 text-right font-ledger text-sm font-bold text-[#2A2C2B]">
@@ -656,7 +657,7 @@ const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 's
                               <div>
                                 <div class="text-[11px] text-[#596261]">Cantidad total</div>
                                 <div class="font-ledger font-bold text-[#2A2C2B] mt-0.5">
-                                  {{ row.total_quantity }} {{ row.unit }}
+                                  {{ row.total_quantity | quantity }} {{ row.unit }}
                                 </div>
                               </div>
                               <div class="text-right">
@@ -858,7 +859,7 @@ const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 's
                                     <div class="min-w-0">
                                       <span class="font-medium text-[#2A2C2B]">{{ it.name }}</span>
                                       <span class="text-[#596261] ml-1">
-                                        ({{ it.quantity }} {{ it.unit }} × {{ it.unit_price | copCurrency }})
+                                        ({{ it.quantity | quantity }} {{ it.unit }} × {{ it.unit_price | copCurrency }})
                                       </span>
                                     </div>
                                     <span class="shrink-0 font-ledger font-semibold text-[#2A2C2B]">

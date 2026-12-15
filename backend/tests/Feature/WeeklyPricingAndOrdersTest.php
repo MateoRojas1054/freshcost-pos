@@ -23,15 +23,16 @@ class WeeklyPricingAndOrdersTest extends TestCase
         $cebolla = Vegetable::factory()->create(['name' => 'Cebolla cabezona', 'unit' => 'kg']);
 
         $service = app(BillingCycleService::class);
-        $prevCycle = $service->ensureCycleForDate(CarbonImmutable::parse('2026-12-03', 'America/Bogota'));
+        $today = CarbonImmutable::now('America/Bogota')->startOfDay();
+        $prevCycle = $service->ensureCycleForDate($today->subWeek());
         $prevCycle->update(['status' => BillingCycleStatus::Open]);
         $service->updateWeeklyPrices($prevCycle, [
             ['vegetable_id' => $tomate->id, 'unit_price' => 3800],
             ['vegetable_id' => $cebolla->id, 'unit_price' => 3000],
         ], $admin, false);
 
-        // Next cycle (Mié 09 Dic -> Dom 13 Dic) inherits 3800 & 3000 automatically
-        $curCycle = $service->ensureCycleForDate(CarbonImmutable::parse('2026-12-10', 'America/Bogota'));
+        // Next cycle (current open Mié–Dom) inherits 3800 & 3000 automatically
+        $curCycle = $service->ensureCycleForDate($today);
         $this->assertDatabaseHas('weekly_prices', [
             'billing_cycle_id' => $curCycle->id,
             'vegetable_id' => $tomate->id,
@@ -46,7 +47,7 @@ class WeeklyPricingAndOrdersTest extends TestCase
 
         // Operator enters quantity (2 kg) + custom unit_price (5000), plus another item inheriting 3000
         $orderRes = $this->actingAs($operator)->postJson('/api/orders', [
-            'order_date' => '2026-12-10',
+            'order_date' => $curCycle->starts_on->toDateString(),
             'notes' => 'Entrega mañana',
             'items' => [
                 [
