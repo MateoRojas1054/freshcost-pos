@@ -36,13 +36,13 @@ import { PrinterConfigModalComponent } from '../printing/printer-config-modal.co
           } @else if (currentCycle(); as cycle) {
             <div class="shrink-0 rounded-lg bg-[#F3EFE2] px-2.5 py-1.5 space-y-0.5">
               <div class="text-[10px] font-semibold uppercase tracking-wide text-[#596261]">
-                Ciclo activo (Mié–Dom)
+                Ciclo activo (Mar–Lun)
               </div>
               <div class="text-[11px] font-bold text-[#2A2C2B] font-ledger">
                 {{ cycle.starts_on }} – {{ cycle.ends_on }}
               </div>
               <div class="text-[10px] font-medium text-[#3D190F]">
-                {{ auth.isAdmin() ? 'Pago Dom: ' + cycle.payment_due_on : 'Cierre Dom: ' + cycle.ends_on }}
+                {{ auth.isAdmin() ? 'Pago Dom: ' + cycle.payment_due_on : 'Corte Lun: ' + cycle.ends_on }}
               </div>
             </div>
           }

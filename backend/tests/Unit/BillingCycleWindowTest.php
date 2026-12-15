@@ -15,20 +15,20 @@ class BillingCycleWindowTest extends TestCase
     public static function weekDatesProvider(): array
     {
         return [
-            'monday exception maps to upcoming sunday'  => ['2026-11-09', '2026-11-11', '2026-11-15', '2026-11-15'],
-            'tuesday exception maps to upcoming sunday' => ['2026-11-10', '2026-11-11', '2026-11-15', '2026-11-15'],
-            'wednesday starts cycle'                    => ['2026-12-09', '2026-12-09', '2026-12-13', '2026-12-13'],
-            'thursday mid cycle'                        => ['2026-12-10', '2026-12-09', '2026-12-13', '2026-12-13'],
-            'friday mid cycle'                          => ['2026-12-11', '2026-12-09', '2026-12-13', '2026-12-13'],
-            'saturday mid cycle'                        => ['2026-12-12', '2026-12-09', '2026-12-13', '2026-12-13'],
-            'sunday closing and payment day'            => ['2026-12-13', '2026-12-09', '2026-12-13', '2026-12-13'],
-            'next monday exception maps to next sunday' => ['2026-12-14', '2026-12-16', '2026-12-20', '2026-12-20'],
-            'cross year boundary'                       => ['2026-12-31', '2026-12-30', '2027-01-03', '2027-01-03'],
+            'monday closes cycle 1'        => ['2026-11-30', '2026-11-24', '2026-11-30', '2026-12-06'],
+            'tuesday starts cycle 2'       => ['2026-12-01', '2026-12-01', '2026-12-07', '2026-12-13'],
+            'thursday mid cycle 2'         => ['2026-12-03', '2026-12-01', '2026-12-07', '2026-12-13'],
+            'sunday mid cycle 2'           => ['2026-12-06', '2026-12-01', '2026-12-07', '2026-12-13'],
+            'monday closes cycle 2'        => ['2026-12-07', '2026-12-01', '2026-12-07', '2026-12-13'],
+            'wednesday mid cycle 3'        => ['2026-12-09', '2026-12-08', '2026-12-14', '2026-12-20'],
+            'monday closes cycle 3'        => ['2026-12-14', '2026-12-08', '2026-12-14', '2026-12-20'],
+            'next tuesday opens new cycle' => ['2026-12-15', '2026-12-15', '2026-12-21', '2026-12-27'],
+            'cross year boundary'          => ['2026-12-31', '2026-12-29', '2027-01-04', '2027-01-10'],
         ];
     }
 
     #[DataProvider('weekDatesProvider')]
-    public function test_resolves_wednesday_to_sunday_window_and_same_sunday_payment(
+    public function test_resolves_tuesday_to_monday_window_and_following_sunday_payment(
         string $inputDate,
         string $expectedStart,
         string $expectedEnd,
@@ -40,10 +40,11 @@ class BillingCycleWindowTest extends TestCase
         $this->assertSame($expectedStart, $window['starts_on']->toDateString());
         $this->assertSame($expectedEnd, $window['ends_on']->toDateString());
         $this->assertSame($expectedPayment, $window['payment_due_on']->toDateString());
-        $this->assertSame(3, $window['starts_on']->dayOfWeekIso);      // Miércoles
-        $this->assertSame(7, $window['ends_on']->dayOfWeekIso);        // Domingo
-        $this->assertSame(7, $window['payment_due_on']->dayOfWeekIso); // Domingo
-        $this->assertSame($window['ends_on']->toDateString(), $window['payment_due_on']->toDateString());
+        $this->assertSame(2, $window['starts_on']->dayOfWeekIso);      // Martes
+        $this->assertSame(1, $window['ends_on']->dayOfWeekIso);        // Lunes
+        $this->assertSame(7, $window['payment_due_on']->dayOfWeekIso); // Domingo siguiente
+        $this->assertEquals(6, $window['starts_on']->diffInDays($window['ends_on']));
+        $this->assertEquals(6, $window['ends_on']->diffInDays($window['payment_due_on']));
     }
 
     public function test_multiplies_decimal_quantity_and_cop_price_without_float_drift(): void

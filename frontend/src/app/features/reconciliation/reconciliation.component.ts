@@ -33,7 +33,7 @@ const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 's
           <div class="flex items-center justify-between">
             <div>
               <h1 class="text-xl font-bold text-[#3D190F]">FreshCost — Conciliación Semanal</h1>
-              <p class="text-xs">Ciclo Mié {{ s.cycle.starts_on }} a Dom {{ s.cycle.ends_on }} · Pago Domingo {{ s.cycle.payment_due_on }}</p>
+              <p class="text-xs">Ciclo Mar {{ s.cycle.starts_on }} a Lun {{ s.cycle.ends_on }} · Pago Domingo {{ s.cycle.payment_due_on }}</p>
             </div>
             <div class="text-right font-ledger text-xs">
               <div>Total calculado: {{ s.cycle.calculated_total | copCurrency }}</div>
@@ -48,7 +48,7 @@ const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 's
         <div>
           <h1 class="text-xl font-bold text-[#2A2C2B]">Conciliación y Pago del Domingo</h1>
           <p class="text-xs text-[#374140]">
-            Corte Miércoles a Domingo · Contraste contra la cuenta que cobra el proveedor.
+            Corte Martes a Lunes · Contraste contra la cuenta que cobra el proveedor.
           </p>
         </div>
 

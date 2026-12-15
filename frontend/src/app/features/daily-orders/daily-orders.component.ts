@@ -56,7 +56,7 @@ interface EntryLine {
         </div>
       </div>
 
-      <!-- Day Selector Strip (Lun-Mar Excepción · Mié-Dom Ciclo Regular) -->
+      <!-- Day Selector Strip (Mar -> Lun) -->
       @if (loading()) {
         <div class="shrink-0 flex flex-wrap gap-1.5" aria-busy="true">
           @for (_ of skeletonSeven; track $index) {
@@ -64,47 +64,28 @@ interface EntryLine {
           }
         </div>
       } @else if (cycleDays().length > 0) {
-        <div class="shrink-0 space-y-2">
-          <div class="flex flex-wrap gap-1.5">
-            @for (day of cycleDays(); track day.iso) {
-              <button
-                type="button"
-                (click)="selectDay(day.iso)"
-                [title]="day.isException ? 'Día habitual sin pedido (solo por excepción)' : 'Día regular de pedido (Mié–Dom)'"
-                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer"
-                [class]="
-                  selectedDate() === day.iso
-                    ? day.isException
-                      ? 'bg-[#92400E] text-white border-[#92400E] font-bold'
-                      : 'bg-[#3D190F] text-white border-[#3D190F] font-bold'
-                    : hasOrdersOnDay(day.iso)
-                      ? 'bg-[#ECFDF5] text-[#1F6F54] border-[#1F6F54]'
-                      : day.isException
-                        ? 'bg-[#FAF9F5] text-[#596261] border-dashed border-[#BDC3C7] hover:bg-[#FEF3C7]/60'
-                        : 'bg-white text-[#2A2C2B] border-[#BDC3C7] hover:bg-[#F3EFE2]'
-                "
-              >
-                {{ day.label }}
-                @if (day.isException) {
-                  <span class="text-[10px] opacity-80">· Exc.</span>
-                }
-                @if (hasOrdersOnDay(day.iso)) {
-                  <span>✓</span>
-                }
-                @if (selectedDate() === day.iso && hasUnsavedChanges()) {
-                  <span>· Sin guardar</span>
-                }
-              </button>
-            }
-          </div>
-
-          @if (selectedDayIsException()) {
-            <div
-              role="status"
-              class="rounded-lg bg-[#FEF3C7] border border-[#F59E0B] px-3.5 py-2 text-xs font-medium text-[#92400E]"
+        <div class="shrink-0 flex flex-wrap gap-1.5">
+          @for (day of cycleDays(); track day.iso) {
+            <button
+              type="button"
+              (click)="selectDay(day.iso)"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer"
+              [class]="
+                selectedDate() === day.iso
+                  ? 'bg-[#3D190F] text-white border-[#3D190F] font-bold'
+                  : hasOrdersOnDay(day.iso)
+                    ? 'bg-[#ECFDF5] text-[#1F6F54] border-[#1F6F54]'
+                    : 'bg-white text-[#2A2C2B] border-[#BDC3C7] hover:bg-[#F3EFE2]'
+              "
             >
-              ⚠ Normalmente entre domingo (cierre) y martes no se pide verdura (los pedidos regulares son de miércoles a domingo). Puedes registrar esta fecha como excepción.
-            </div>
+              {{ day.label }}
+              @if (hasOrdersOnDay(day.iso)) {
+                <span>✓</span>
+              }
+              @if (selectedDate() === day.iso && hasUnsavedChanges()) {
+                <span>· Sin guardar</span>
+              }
+            </button>
           }
         </div>
       }
@@ -431,25 +412,18 @@ export class DailyOrdersComponent implements OnInit {
     const c = this.cycle();
     if (!c) return [];
     const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-    const result: Array<{ iso: string; label: string; isException: boolean }> = [];
+    const result: Array<{ iso: string; label: string }> = [];
     const [y, m, d] = c.starts_on.split('-').map(Number);
-    for (let i = -2; i <= 4; i++) {
+    for (let i = 0; i < 7; i++) {
       const dt = new Date(y, m - 1, d + i);
       const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-      const isException = i < 0;
-      const suffix = i === 4 ? ' (Pago)' : '';
+      const suffix = i === 6 ? ' (Corte)' : '';
       result.push({
         iso,
         label: `${dayNames[dt.getDay()]} ${String(dt.getDate()).padStart(2, '0')}${suffix}`,
-        isException,
       });
     }
     return result;
-  });
-
-  protected readonly selectedDayIsException = computed(() => {
-    const sel = this.selectedDate();
-    return this.cycleDays().some((day) => day.iso === sel && day.isException);
   });
 
   protected readonly filteredLines = computed(() => {
@@ -494,11 +468,8 @@ export class DailyOrdersComponent implements OnInit {
       this.cycle.set(cycle);
 
       const todayIso = this.todayBogotaIso();
-      const [sy, sm, sd] = cycle.starts_on.split('-').map(Number);
-      const weekStartDt = new Date(sy, sm - 1, sd - 2);
-      const weekStartIso = `${weekStartDt.getFullYear()}-${String(weekStartDt.getMonth() + 1).padStart(2, '0')}-${String(weekStartDt.getDate()).padStart(2, '0')}`;
       this.selectedDate.set(
-        todayIso >= weekStartIso && todayIso <= cycle.ends_on ? todayIso : cycle.starts_on,
+        todayIso >= cycle.starts_on && todayIso <= cycle.ends_on ? todayIso : cycle.starts_on,
       );
 
       const pr = await this.api.getCyclePrices(cycle.id);

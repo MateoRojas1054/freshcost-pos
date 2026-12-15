@@ -8,9 +8,9 @@ import { ReconciliationComponent } from './reconciliation.component';
 
 const mockCycle: BillingCycleSummary = {
   id: 3,
-  starts_on: '2026-11-11',
-  ends_on: '2026-11-15',
-  payment_due_on: '2026-11-15',
+  starts_on: '2026-11-10',
+  ends_on: '2026-11-16',
+  payment_due_on: '2026-11-22',
   status: 'closed',
   orders_count: 2,
 };
@@ -18,9 +18,9 @@ const mockCycle: BillingCycleSummary = {
 const mockSummary: ReconciliationSummary = {
   cycle: {
     id: 3,
-    starts_on: '2026-11-11',
-    ends_on: '2026-11-15',
-    payment_due_on: '2026-11-15',
+    starts_on: '2026-11-10',
+    ends_on: '2026-11-16',
+    payment_due_on: '2026-11-22',
     status: 'closed',
     calculated_total: '450000.00',
     supplier_billed_amount: null,

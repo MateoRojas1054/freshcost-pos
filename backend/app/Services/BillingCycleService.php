@@ -18,8 +18,7 @@ class BillingCycleService
 {
     /**
      * Calcula la ventana contable semanal del restaurante:
-     * Pedidos regulares: Miércoles (starts_on) -> Domingo (ends_on, +4 días) con pago ese mismo Domingo (payment_due_on).
-     * Pedidos excepcionales en Lunes/Martes se asignan al ciclo que cierra el Domingo siguiente.
+     * Martes (starts_on) -> Lunes inclusivo (ends_on, +6 días) -> Pago Domingo siguiente al cierre (payment_due_on, +6 días).
      *
      * @return array{starts_on: CarbonImmutable, ends_on: CarbonImmutable, payment_due_on: CarbonImmutable}
      */
@@ -29,10 +28,10 @@ class BillingCycleService
         $local = CarbonImmutable::instance($date)->setTimezone($tz)->startOfDay();
 
         // ISO weekday: 1=Lun, 2=Mar, 3=Mié, 4=Jue, 5=Vie, 6=Sáb, 7=Dom
-        $daysUntilSunday = 7 - $local->dayOfWeekIso;
-        $endsOn = $local->addDays($daysUntilSunday);
-        $startsOn = $endsOn->subDays(4);
-        $paymentDueOn = $endsOn;
+        $offset = ($local->dayOfWeekIso - 2 + 7) % 7;
+        $startsOn = $local->subDays($offset);
+        $endsOn = $startsOn->addDays(6);
+        $paymentDueOn = $endsOn->addDays(6);
 
         return [
             'starts_on' => $startsOn,
@@ -78,7 +77,7 @@ class BillingCycleService
     }
 
     /**
-     * Cierra automáticamente ciclos abiertos cuya fecha de cierre (domingo) ya pasó.
+     * Cierra automáticamente ciclos abiertos cuya fecha de cierre (lunes) ya pasó.
      */
     public function closePastOpenCycles(): void
     {

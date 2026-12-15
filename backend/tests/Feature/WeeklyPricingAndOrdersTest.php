@@ -31,7 +31,7 @@ class WeeklyPricingAndOrdersTest extends TestCase
             ['vegetable_id' => $cebolla->id, 'unit_price' => 3000],
         ], $admin, false);
 
-        // Next cycle (current open Mié–Dom) inherits 3800 & 3000 automatically
+        // Next cycle (current open Mar–Lun) inherits 3800 & 3000 automatically
         $curCycle = $service->ensureCycleForDate($today);
         $this->assertDatabaseHas('weekly_prices', [
             'billing_cycle_id' => $curCycle->id,
@@ -143,32 +143,43 @@ class WeeklyPricingAndOrdersTest extends TestCase
         ])->assertStatus(409);
     }
 
-    public function test_tuesday_exception_order_attaches_to_upcoming_wed_to_sun_cycle(): void
+    public function test_tuesday_starts_cycle_and_monday_closes_cycle_with_following_sunday_payment(): void
     {
         $operator = User::factory()->operator()->create();
         $tomate = Vegetable::factory()->create(['name' => 'Tomate chonto', 'unit' => 'kg']);
 
         $tuesday = CarbonImmutable::now('America/Bogota')->next(CarbonImmutable::TUESDAY);
-        $expectedEnd = $tuesday->addDays(5);
-        $expectedStart = $expectedEnd->subDays(4);
+        $expectedEnd = $tuesday->addDays(6);
+        $expectedPayment = $expectedEnd->addDays(6);
 
-        $res = $this->actingAs($operator)->postJson('/api/orders', [
+        $resTue = $this->actingAs($operator)->postJson('/api/orders', [
             'order_date' => $tuesday->toDateString(),
-            'notes' => 'Pedido excepcional martes',
+            'notes' => 'Pedido inicio martes',
             'items' => [
                 ['vegetable_id' => $tomate->id, 'quantity' => 5, 'unit_price' => 4000],
             ],
         ]);
 
-        $res->assertCreated()
+        $resTue->assertCreated()
             ->assertJsonPath('data.order_date', $tuesday->toDateString())
             ->assertJsonPath('data.order_total', '20000.00');
 
+        $resMon = $this->actingAs($operator)->postJson('/api/orders', [
+            'order_date' => $expectedEnd->toDateString(),
+            'notes' => 'Pedido cierre lunes',
+            'items' => [
+                ['vegetable_id' => $tomate->id, 'quantity' => 2, 'unit_price' => 4000],
+            ],
+        ]);
+
+        $resMon->assertCreated();
+        $this->assertSame($resTue->json('data.billing_cycle_id'), $resMon->json('data.billing_cycle_id'));
+
         $this->assertDatabaseHas('billing_cycles', [
-            'id' => $res->json('data.billing_cycle_id'),
-            'starts_on' => $expectedStart->toDateString(),
+            'id' => $resTue->json('data.billing_cycle_id'),
+            'starts_on' => $tuesday->toDateString(),
             'ends_on' => $expectedEnd->toDateString(),
-            'payment_due_on' => $expectedEnd->toDateString(),
+            'payment_due_on' => $expectedPayment->toDateString(),
         ]);
     }
 }

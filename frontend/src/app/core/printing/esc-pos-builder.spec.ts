@@ -27,9 +27,9 @@ function extractTextLines(payload: QzRawPayloadItem[]): string[] {
 
 const sampleCycle: BillingCycleSummary = {
   id: 4,
-  starts_on: '2026-11-11',
-  ends_on: '2026-11-15',
-  payment_due_on: '2026-11-15',
+  starts_on: '2026-11-10',
+  ends_on: '2026-11-16',
+  payment_due_on: '2026-11-22',
   status: 'closed',
   orders_count: 6,
 };
@@ -37,9 +37,9 @@ const sampleCycle: BillingCycleSummary = {
 const sampleReconciliation: ReconciliationSummary = {
   cycle: {
     id: 4,
-    starts_on: '2026-11-11',
-    ends_on: '2026-11-15',
-    payment_due_on: '2026-11-15',
+    starts_on: '2026-11-10',
+    ends_on: '2026-11-16',
+    payment_due_on: '2026-11-22',
     status: 'paid',
     calculated_total: '1248500.00',
     supplier_billed_amount: '1250000.00',
